@@ -2,7 +2,7 @@
 
 **Your days, your nights, your rules.** Configurable Days and Nights lets you choose how long daytime lasts and how long night lasts, **separately**, in minutes. Pick a preset, drag a slider in game, or set your own numbers, and change them without restarting.
 
-A Fabric mod for Minecraft 26.3 by [Zero Development Solutions](https://zerodevelopmentsolutions.com) / Justin Hedrick.
+A Fabric mod for Minecraft 26.2 and 26.3 by [Zero Development Solutions](https://zerodevelopmentsolutions.com) / Justin Hedrick.
 
 ![The Day and Night Length settings screen](screenshots/settings-screen.png)
 
@@ -15,7 +15,7 @@ A Fabric mod for Minecraft 26.3 by [Zero Development Solutions](https://zerodeve
 ## Features
 
 - **Separate day and night lengths.** Anything from a few seconds to tens of thousands of minutes, or a day or night that never ends.
-- **In-game settings screen.** In singleplayer, open **Pause menu → World Options → Day and Night Length...** to pick a preset or drag two sliders. Commands don't need to be on.
+- **In-game settings screen.** In singleplayer, open **Pause menu → World Options → Day and Night Length...** (on 26.2: **Pause menu → Options → World Options**) to pick a preset or drag two sliders. Commands don't need to be on.
 - **Presets.** Eight ready-made setups, from vanilla timing to endless night.
 - **`/daylength` command.** Change or check the setting in game or from the server console.
 - **Live reload.** Edit the config file while the game or server is running. The new lengths apply within 5 seconds, with no restart.
@@ -41,7 +41,8 @@ A Fabric mod for Minecraft 26.3 by [Zero Development Solutions](https://zerodeve
 
 ### 1. The settings screen (singleplayer)
 
-Press **Esc**, click **World Options**, then **Day and Night Length...** under "Day and Night".
+- **Minecraft 26.3:** press **Esc**, click **World Options**, then **Day and Night Length...** under "Day and Night".
+- **Minecraft 26.2:** press **Esc**, click **Options**, then **World Options**, then **Day and Night Length...** (next to Restrictions).
 
 ![The Day and Night section in World Options](screenshots/world-options.png)
 
@@ -89,14 +90,14 @@ For a value the sliders don't offer, such as 7.5 minutes, set it here. The setti
 
 ## Requirements
 
-- Minecraft **26.3** (Configurable Days and Nights 1.1.0). For Minecraft 26.2, use Configurable Days and Nights 1.0.0.
+- Minecraft **26.3** (Configurable Days and Nights 1.1.0) or **26.2** (Configurable Days and Nights 1.0.1)
 - Fabric Loader **0.20.1** or newer
 - Java 25 (included with the Minecraft launcher)
 
 ## Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
-2. Drop the matching jar (`configurable-days-and-nights-1.1.0.jar` for 26.3, `configurable-days-and-nights-1.0.0.jar` for 26.2) into your `mods` folder.
+2. Drop the matching jar (`configurable-days-and-nights-1.1.0.jar` for 26.3, `configurable-days-and-nights-1.0.1.jar` for 26.2) into your `mods` folder.
 3. Launch the game. The config file is created on the first start.
 
 For servers, put the jar in the server's `mods` folder. Players don't need to install anything.
@@ -124,11 +125,14 @@ The jar is written to `build\libs\`. Needs Java 25.
 
 See [CHANGELOG.md](CHANGELOG.md) for details.
 
-### 1.1.0
+### 1.1.0 (Minecraft 26.3)
 - Updated for Minecraft 26.3.
 - New in-game settings screen for singleplayer (Pause menu → World Options → Day and Night Length...). Commands don't need to be on.
 
-### 1.0.0
+### 1.0.1 (Minecraft 26.2)
+- The same in-game settings screen as 1.1.0, for Minecraft 26.2 (Pause menu → Options → World Options → Day and Night Length...). Commands don't need to be on.
+
+### 1.0.0 (Minecraft 26.2)
 - Initial release: separate day and night lengths, 8 presets, live config reload and the `/daylength` command for Minecraft 26.2.
 
 ## License
