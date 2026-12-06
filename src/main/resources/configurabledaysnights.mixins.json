@@ -6,6 +6,9 @@
 		"CommandsMixin",
 		"ServerClockManagerMixin"
 	],
+	"client": [
+		"client.WorldOptionsScreenMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}

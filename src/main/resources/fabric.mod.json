@@ -4,7 +4,10 @@
 	"version": "${version}",
 	"name": "Configurable Days and Nights",
 	"description": "Set how long day and night last, separately, with presets.",
-	"authors": ["Zero Development Solutions"],
+	"authors": ["Zero Development Solutions / Justin Hedrick"],
+	"contact": {
+		"homepage": "https://zerodevelopmentsolutions.com"
+	},
 	"license": "MIT",
 	"icon": "assets/configurabledaysnights/icon.png",
 	"environment": "*",
@@ -14,7 +17,7 @@
 	"mixins": ["configurabledaysnights.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.2",
+		"minecraft": "~26.3",
 		"java": ">=25"
 	}
 }

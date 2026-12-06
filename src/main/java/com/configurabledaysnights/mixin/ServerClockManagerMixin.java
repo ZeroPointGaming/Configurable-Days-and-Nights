@@ -31,7 +31,8 @@ public abstract class ServerClockManagerMixin {
 
 	@Shadow private MinecraftServer server;
 
-	@Shadow public abstract long getTotalTicks(Holder<WorldClock> definition);
+	// 26.3 removed getTotalTicks(); the clock's ticks are now read from its instance.
+	@Shadow public abstract ServerClockManager.ServerClockInstance getInstance(Holder<WorldClock> definition);
 
 	@Shadow public abstract void setRate(Holder<WorldClock> clock, float rate);
 
@@ -55,7 +56,7 @@ public abstract class ServerClockManagerMixin {
 			this.configurabledaysnights$appliedRate = Float.NaN;
 		}
 		Holder<WorldClock> overworld = this.server.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
-		long timeOfDay = Math.floorMod(this.getTotalTicks(overworld), configurabledaysnights$DAY_LENGTH_TICKS);
+		long timeOfDay = Math.floorMod(this.getInstance(overworld).totalTicks(), configurabledaysnights$DAY_LENGTH_TICKS);
 		float wanted = timeOfDay < configurabledaysnights$NIGHT_START ? ConfigurableDaysNights.dayRate() : ConfigurableDaysNights.nightRate();
 		if (wanted != this.configurabledaysnights$appliedRate) {
 			// setRate saves the value and sends it to every player, so only call it when the rate changes.
