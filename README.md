@@ -41,7 +41,7 @@ A Fabric mod for Minecraft 26.2 and 26.3 by [Zero Development Solutions](https:/
 
 ### 1. The settings screen (singleplayer)
 
-- **Minecraft 26.2:** press **Esc**, click **Options**, then **World Options**, then **Day and Night Length...** (next to Restrictions).
+- **Minecraft 26.2:** press **Esc**, click **Options**, then **World Options**, then **Day and Night Length...** (in its own row under the other buttons).
 - **Minecraft 26.3:** press **Esc**, click **World Options**, then **Day and Night Length...** under "Day and Night".
 
 - **Preset** cycles through the presets above.
@@ -88,14 +88,14 @@ For a value the sliders don't offer, such as 7.5 minutes, set it here. The setti
 
 ## Requirements
 
-- Minecraft **26.2** (Configurable Days and Nights 1.0.1) or **26.3** (Configurable Days and Nights 1.1.0)
+- Minecraft **26.2** (Configurable Days and Nights 1.0.2) or **26.3** (Configurable Days and Nights 1.1.0)
 - Fabric Loader **0.20.1** or newer
 - Java 25 (included with the Minecraft launcher)
 
 ## Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
-2. Drop the matching jar (`configurable-days-and-nights-1.0.1.jar` for 26.2, `configurable-days-and-nights-1.1.0.jar` for 26.3) into your `mods` folder.
+2. Drop the matching jar (`configurable-days-and-nights-1.0.2.jar` for 26.2, `configurable-days-and-nights-1.1.0.jar` for 26.3) into your `mods` folder.
 3. Launch the game. The config file is created on the first start.
 
 For servers, put the jar in the server's `mods` folder. Players don't need to install anything.
@@ -126,6 +126,10 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 ### 1.1.0 (Minecraft 26.3)
 - Updated for Minecraft 26.3.
 - New in-game settings screen for singleplayer (Pause menu → World Options → Day and Night Length...). Commands don't need to be on.
+
+### 1.0.2 (Minecraft 26.2)
+
+- Fixed: another mod's button could cover **Day and Night Length...** on the World Options screen (Soft Foliage did this). The button now has its own row under the others, moves if another mod takes that spot, and comes back if another mod removes it.
 
 ### 1.0.1 (Minecraft 26.2)
 - The same in-game settings screen as 1.1.0, for Minecraft 26.2 (Pause menu → Options → World Options → Day and Night Length...). Commands don't need to be on.

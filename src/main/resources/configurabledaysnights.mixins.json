@@ -7,7 +7,7 @@
 		"ServerClockManagerMixin"
 	],
 	"client": [
-		"client.WorldOptionsScreenMixin"
+		"client.ScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
