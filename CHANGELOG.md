@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 for NeoForge 1.21.1 (2026-12-06)
+
+First NeoForge version, for Minecraft 1.21.1 with NeoForge 21.1. It uses the same config file as the Fabric versions.
+
+- The same presets, live config reload, `/daylength` command and settings screen as the Fabric versions.
+- The settings screen opens from Pause menu → Options → Day and Night Length..., or from the Config button in the Mods list.
+- Uses NeoForge's built-in clock speed, so the sky moves smoothly for NeoForge players even if only the server has the mod. Players without NeoForge may see the sky stutter.
+
 ## 1.1.0 (2026-12-06)
 
 Updated for Minecraft 26.3 with Fabric Loader 0.20.1 or newer. Existing config files keep working.

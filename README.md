@@ -2,7 +2,7 @@
 
 **Your days, your nights, your rules.** Configurable Days and Nights lets you choose how long daytime lasts and how long night lasts, **separately**, in minutes. Pick a preset, drag a slider in game, or set your own numbers, and change them without restarting.
 
-A Fabric mod for Minecraft 26.2 and 26.3 by [Zero Development Solutions](https://zerodevelopmentsolutions.com) / Justin Hedrick.
+This is the **NeoForge version for Minecraft 1.21.1**. Fabric versions are available for Minecraft 26.2 and 26.3. By [Zero Development Solutions](https://zerodevelopmentsolutions.com) / Justin Hedrick.
 
 ![The Day and Night Length settings screen](screenshots/settings-screen.png)
 
@@ -15,14 +15,14 @@ A Fabric mod for Minecraft 26.2 and 26.3 by [Zero Development Solutions](https:/
 ## Features
 
 - **Separate day and night lengths.** Anything from a few seconds to tens of thousands of minutes, or a day or night that never ends.
-- **In-game settings screen.** In singleplayer, open **Pause menu → Options → World Options → Day and Night Length...** (on 26.3: **Pause menu → World Options**) to pick a preset or drag two sliders. Commands don't need to be on.
+- **In-game settings screen.** In singleplayer, open **Pause menu → Options → Day and Night Length...** to pick a preset or drag two sliders. Commands don't need to be on.
 - **Presets.** Eight ready-made setups, from vanilla timing to endless night.
 - **`/daylength` command.** Change or check the setting in game or from the server console.
 - **Live reload.** Edit the config file while the game or server is running. The new lengths apply within 5 seconds, with no restart.
-- **Smooth sky.** The sun and moon glide across the sky with no jumps or stutter.
-- **Server-side.** On multiplayer servers, only the server needs the mod. Players can join with an unmodded client.
-- **Works with vanilla commands.** `/time set`, sleeping through the night and the `advance_time` game rule all behave as normal.
-- **No Fabric API needed.**
+- **Smooth sky.** The sun and moon glide across the sky with no jumps or stutter for anyone playing on NeoForge.
+- **Server-side.** On multiplayer servers, only the server needs the mod.
+- **Works with vanilla commands.** `/time set`, sleeping through the night and the `doDaylightCycle` game rule all behave as normal.
+- **No other mods needed.**
 
 ## Presets
 
@@ -41,14 +41,14 @@ A Fabric mod for Minecraft 26.2 and 26.3 by [Zero Development Solutions](https:/
 
 ### 1. The settings screen (singleplayer)
 
-- **Minecraft 26.2:** press **Esc**, click **Options**, then **World Options**, then **Day and Night Length...** (in its own row under the other buttons).
-- **Minecraft 26.3:** press **Esc**, click **World Options**, then **Day and Night Length...** under "Day and Night".
+- **In a world:** press **Esc**, click **Options**, then **Day and Night Length...** (in its own row).
+- **From the Mods list:** click **Mods**, choose **Configurable Days and Nights**, then click **Config**. This works from the title screen too.
 
 - **Preset** cycles through the presets above.
 - **Day** and **Night** sliders go from 1 minute to 24 hours, or **Never ends**. Moving a slider switches the preset to Custom.
 - Click **Done** to apply the change right away. **Cancel** leaves everything as it was.
 
-The screen works with commands turned off, because it edits the config file on your own computer. The setting applies to all your singleplayer worlds. The button only appears for the world's owner, so it isn't shown on multiplayer servers. Server admins use the command or the config file instead.
+The screen works with commands turned off, because it edits the config file on your own computer. The setting applies to all your singleplayer worlds. The Options button only appears for the world's owner. The one in the Mods list is always there, but on someone else's server it only changes your own singleplayer setting. Server admins use the command or the config file instead.
 
 ### 2. The /daylength command
 
@@ -88,28 +88,28 @@ For a value the sliders don't offer, such as 7.5 minutes, set it here. The setti
 
 ## Requirements
 
-- Minecraft **26.2** (Configurable Days and Nights 1.0.2) or **26.3** (Configurable Days and Nights 1.1.0)
-- Fabric Loader **0.20.1** or newer
-- Java 25 (included with the Minecraft launcher)
+- Minecraft **1.21.1**
+- NeoForge **21.1** (tested with 21.1.259)
+- Java 21 (included with the Minecraft launcher)
 
 ## Installation
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
-2. Drop the matching jar (`configurable-days-and-nights-1.0.2.jar` for 26.2, `configurable-days-and-nights-1.1.0.jar` for 26.3) into your `mods` folder.
+1. Install [NeoForge](https://neoforged.net/) for Minecraft 1.21.1.
+2. Drop `configurable-days-and-nights-neoforge-1.21.1-0.9.0.jar` into your `mods` folder.
 3. Launch the game. The config file is created on the first start.
 
 For servers, put the jar in the server's `mods` folder. Players don't need to install anything.
 
 ## Known Issues
 
-- **Removing the mod leaves the last speed in place.** The mod uses the game's own clock speed, which is saved with the world. If you uninstall it, run `/time rate 1` once in that world to return to normal speed.
+- **Removing the mod leaves the last speed in place.** The mod uses NeoForge's clock speed, which is saved with the world. If you uninstall it, run `/neoforge day speed set default` once in that world to return to normal speed.
+- **The sky can stutter for players without NeoForge.** Minecraft 1.21.1 has no clock speed of its own, so only NeoForge clients can follow it smoothly.
 
 ## Good to Know
 
-- Only the Overworld's day cycle changes. The End is untouched.
-- "Never ends" doesn't stop the clock completely. It runs at the slowest speed the game allows (`/time rate 0.00001`), where half a day takes about two years. The game won't save a speed of exactly 0.
-- If you set a speed by hand with `/time rate`, the mod sets its own speed again at the next sunrise or sunset, or when the config changes.
-- The settings screen is in English only. Translations would need Fabric API, which this mod doesn't use.
+- "Never ends" doesn't stop the clock completely. It runs so slowly (speed 0.00001) that half a day takes about two years. NeoForge ignores a speed of exactly 0.
+- The mod always keeps its own speed, so `/neoforge day` has no lasting effect. Use `/daylength` instead. Other mods that change the length of the day may conflict with this one.
+- The settings screen is in English only.
 
 ## Building From Source
 
@@ -117,11 +117,14 @@ For servers, put the jar in the server's `mods` folder. Players don't need to in
 .\gradlew build
 ```
 
-The jar is written to `build\libs\`. Needs Java 25.
+The jar is written to `build\libs\`. Gradle downloads Java 21 if you don't have it.
 
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for details.
+
+### 0.9.0 (NeoForge, Minecraft 1.21.1)
+- First NeoForge version, with the same presets, config file, `/daylength` command and settings screen as the Fabric versions.
 
 ### 1.1.0 (Minecraft 26.3)
 - Updated for Minecraft 26.3.

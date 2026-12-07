@@ -1,6 +1,7 @@
 package com.configurabledaysnights.client;
 
 import com.configurabledaysnights.ConfigurableDaysNights;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,16 +13,15 @@ import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 /**
- * Pause menu > World Options > Day and Night Length.
+ * Pause menu > Options > Day and Night Length, or Mods > Configurable Days and Nights > Config.
  *
- * Only shown to the owner of a singleplayer world, who owns the config file anyway,
- * so it works with commands turned off. It writes the same config file as /daylength.
+ * It edits the config file on the player's own computer, so it works with commands turned off.
+ * It writes the same config file as /daylength.
  */
 public class DayNightSettingsScreen extends Screen {
 	private static final Component TITLE = Component.literal("Day and Night Length");
@@ -56,8 +56,9 @@ public class DayNightSettingsScreen extends Screen {
 		LinearLayout content = this.layout.addToContents(LinearLayout.vertical().spacing(8));
 		content.defaultCellSetting().alignHorizontallyCenter();
 
-		this.presetButton = content.addChild(CycleButton.<String>builder(DayNightSettingsScreen::presetName, this.preset)
+		this.presetButton = content.addChild(CycleButton.<String>builder(DayNightSettingsScreen::presetName)
 			.withValues(List.copyOf(ConfigurableDaysNights.PRESETS.keySet()))
+			.withInitialValue(this.preset)
 			.create(0, 0, 210, 20, PRESET, (button, value) -> this.selectPreset(value)));
 		this.daySlider = content.addChild(new MinutesSlider("Day", this.dayMinutes, value -> {
 			this.dayMinutes = value;
@@ -87,7 +88,7 @@ public class DayNightSettingsScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		this.minecraft.gui.setScreen(this.parent);
+		this.minecraft.setScreen(this.parent);
 	}
 
 	private void selectPreset(String name) {
@@ -129,10 +130,7 @@ public class DayNightSettingsScreen extends Screen {
 		}
 	}
 
-	/*
-	 * Plain English text instead of a lang file: without Fabric API, Minecraft doesn't load a mod's
-	 * assets, so translation keys would show up raw. The mod stays free of Fabric API on purpose.
-	 */
+	/** Plain English text instead of a lang file, the same as the Fabric version. */
 	private static Component presetName(String preset) {
 		return Component.literal(switch (preset) {
 			case "vanilla" -> "Vanilla (10 / 10)";
@@ -215,14 +213,15 @@ public class DayNightSettingsScreen extends Screen {
 		}
 
 		@Override
-		public boolean keyPressed(KeyEvent event) {
+		public boolean keyPressed(int key, int scanCode, int modifiers) {
 			// One arrow press moves one stop, instead of one pixel.
-			if (this.canChangeValue && (event.isLeft() || event.isRight())) {
-				int next = Math.clamp(this.index() + (event.isLeft() ? -1 : 1), 0, this.steps.length - 1);
+			boolean left = key == InputConstants.KEY_LEFT;
+			if (this.canChangeValue && (left || key == InputConstants.KEY_RIGHT)) {
+				int next = Math.clamp(this.index() + (left ? -1 : 1), 0, this.steps.length - 1);
 				this.setValue(positionOf(next));
 				return true;
 			}
-			return super.keyPressed(event);
+			return super.keyPressed(key, scanCode, modifiers);
 		}
 
 		@Override

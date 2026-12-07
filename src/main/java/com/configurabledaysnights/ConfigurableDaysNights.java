@@ -13,8 +13,10 @@ import java.nio.file.attribute.FileTime;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,11 +26,12 @@ import org.slf4j.LoggerFactory;
  * A day cycle is 24000 clock ticks: day 0..12000, night 12000..24000.
  * At rate 1 each half lasts 10 real minutes, so a half lasting M minutes needs rate 10 / M.
  */
-public class ConfigurableDaysNights implements ModInitializer {
+@Mod(ConfigurableDaysNights.MOD_ID)
+public class ConfigurableDaysNights {
 	public static final String MOD_ID = "configurabledaysnights";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Configurable Days and Nights");
 
-	/** The range /time rate accepts. */
+	/** The slowest and fastest clock speeds, the same as in the Fabric version. */
 	public static final float MIN_RATE = 0.00001F;
 	public static final float MAX_RATE = 1000.0F;
 	public static final double MIN_MINUTES = 0.01;
@@ -60,17 +63,16 @@ public class ConfigurableDaysNights implements ModInitializer {
 	private static float dayRate = rateFor(DEFAULT_DAY_MINUTES);
 	private static float nightRate = rateFor(DEFAULT_NIGHT_MINUTES);
 
-	/** Goes up every time a config is applied, so the mixin knows to call setRate again. */
-	private static int generation;
 	private static FileTime lastModified;
 
-	@Override
-	public void onInitialize() {
+	public ConfigurableDaysNights() {
 		load();
+		NeoForge.EVENT_BUS.addListener(DayNightClock::onServerTick);
+		NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> DayLengthCommand.register(event.getDispatcher()));
 	}
 
 	public static Path configPath() {
-		return FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + ".json");
+		return FMLPaths.CONFIGDIR.get().resolve(MOD_ID + ".json");
 	}
 
 	public static float dayRate() {
@@ -79,10 +81,6 @@ public class ConfigurableDaysNights implements ModInitializer {
 
 	public static float nightRate() {
 		return nightRate;
-	}
-
-	public static int generation() {
-		return generation;
 	}
 
 	public static String preset() {
@@ -186,14 +184,13 @@ public class ConfigurableDaysNights implements ModInitializer {
 		nightMinutes = settings.nightMinutes();
 		dayRate = rateFor(dayMinutes);
 		nightRate = rateFor(nightMinutes);
-		generation++;
 		LOGGER.info("Configurable Days and Nights: day {}, night {} (preset {}, rates {} / {})",
 			describe(dayMinutes), describe(nightMinutes), preset, dayRate, nightRate);
 	}
 
 	/**
-	 * 0 minutes ("never ends") uses the slowest rate /time rate allows instead of 0:
-	 * the world save rejects a clock rate of 0. At 0.00001 half a day takes about two years.
+	 * 0 minutes ("never ends") uses a very slow rate instead of 0:
+	 * NeoForge ignores a clock speed of 0. At 0.00001 half a day takes about two years.
 	 */
 	public static float rateFor(double minutes) {
 		if (minutes <= 0) {

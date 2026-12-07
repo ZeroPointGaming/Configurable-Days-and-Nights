@@ -24,7 +24,7 @@ public final class DayLengthCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("daylength")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("query").executes(DayLengthCommand::query))
 			.then(Commands.literal("preset")
 				.then(Commands.argument("name", StringArgumentType.word())

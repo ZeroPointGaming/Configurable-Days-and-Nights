@@ -1,20 +1,41 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'java-library'
+	id 'net.neoforged.moddev' version "${moddev_version}"
 }
 
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+base {
+	archivesName = "configurable-days-and-nights-neoforge-${minecraft_version}"
+}
+
+java {
+	toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+neoForge {
+	version = project.neoforge_version
+
+	runs {
+		// Not plain run/: the Fabric branches keep worlds from newer Minecraft versions there.
+		configureEach { gameDirectory = project.file('run/neoforge-1.21.1') }
+		client { client() }
+		server {
+			server()
+			programArgument '--nogui'
+		}
+	}
+
+	mods {
+		configurabledaysnights { sourceSet sourceSets.main }
+	}
 }
 
 processResources {
 	def version = project.version
 	inputs.property "version", version
-	filesMatching("fabric.mod.json") { expand "version": version }
+	filesMatching("META-INF/neoforge.mods.toml") { expand "version": version }
 }
 
-java {
-	toolchain { languageVersion = JavaLanguageVersion.of(25) }
+tasks.withType(JavaCompile).configureEach {
+	it.options.encoding = 'UTF-8'
+	it.options.release = 21
 }
-
-tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
