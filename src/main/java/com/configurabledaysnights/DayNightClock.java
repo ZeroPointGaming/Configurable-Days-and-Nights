@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * It uses NeoForge's clock speed, which NeoForge saves with the world and syncs to
  * NeoForge clients, so the sun and moon move smoothly even if only the server has this mod.
  */
-final class DayNightClock {
+public final class DayNightClock {
 	private static final long NIGHT_START = 12000L;
 	private static final int RELOAD_INTERVAL = 100;
 
@@ -26,8 +26,13 @@ final class DayNightClock {
 			ConfigurableDaysNights.checkReload();
 		}
 		ServerLevel overworld = event.getServer().overworld();
-		long timeOfDay = Math.floorMod(overworld.getDayTime(), (long) Level.TICKS_PER_DAY);
 		// Does nothing unless the speed is different, so it is fine to call every tick.
-		overworld.setDayTimePerTick(timeOfDay < NIGHT_START ? ConfigurableDaysNights.dayRate() : ConfigurableDaysNights.nightRate());
+		overworld.setDayTimePerTick(wantedSpeed(overworld));
+	}
+
+	/** The speed for the current time of day. ServerLevelMixin also uses it to stop other mods changing the speed. */
+	public static float wantedSpeed(ServerLevel overworld) {
+		long timeOfDay = Math.floorMod(overworld.getDayTime(), (long) Level.TICKS_PER_DAY);
+		return timeOfDay < NIGHT_START ? ConfigurableDaysNights.dayRate() : ConfigurableDaysNights.nightRate();
 	}
 }

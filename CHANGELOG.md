@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1 for NeoForge 1.21.1 (2026-12-06)
+
+For Minecraft 1.21.1 with NeoForge 21.1. Existing config files keep working.
+
+- Fixed: changing the settings did nothing when another mod also set NeoForge's clock speed, such as MITE: Modern ITE. Your setting now overrides theirs. Tested with the MITE Modern ITE 0.4.3 modpack.
+- With MITE: Modern ITE, your setting replaces its longer days before day 32.
+
 ## 0.9.0 for NeoForge 1.21.1 (2026-12-06)
 
 First NeoForge version, for Minecraft 1.21.1 with NeoForge 21.1. It uses the same config file as the Fabric versions.

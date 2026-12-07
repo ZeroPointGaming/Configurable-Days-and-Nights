@@ -95,7 +95,7 @@ For a value the sliders don't offer, such as 7.5 minutes, set it here. The setti
 ## Installation
 
 1. Install [NeoForge](https://neoforged.net/) for Minecraft 1.21.1.
-2. Drop `configurable-days-and-nights-neoforge-1.21.1-0.9.0.jar` into your `mods` folder.
+2. Drop `configurable-days-and-nights-neoforge-1.21.1-0.9.1.jar` into your `mods` folder.
 3. Launch the game. The config file is created on the first start.
 
 For servers, put the jar in the server's `mods` folder. Players don't need to install anything.
@@ -108,7 +108,7 @@ For servers, put the jar in the server's `mods` folder. Players don't need to in
 ## Good to Know
 
 - "Never ends" doesn't stop the clock completely. It runs so slowly (speed 0.00001) that half a day takes about two years. NeoForge ignores a speed of exactly 0.
-- The mod always keeps its own speed, so `/neoforge day` has no lasting effect. Use `/daylength` instead. Other mods that change the length of the day may conflict with this one.
+- The mod always keeps its own speed, so `/neoforge day` has no lasting effect. Use `/daylength` instead. This also overrides other mods that use NeoForge's clock speed, such as the longer early days in MITE: Modern ITE. Mods that move the clock in their own way may still conflict.
 - The settings screen is in English only.
 
 ## Building From Source
@@ -122,6 +122,9 @@ The jar is written to `build\libs\`. Gradle downloads Java 21 if you don't have 
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for details.
+
+### 0.9.1 (NeoForge, Minecraft 1.21.1)
+- Fixed: changing the settings did nothing when another mod also set the speed of the day, such as MITE: Modern ITE. Your setting now always wins.
 
 ### 0.9.0 (NeoForge, Minecraft 1.21.1)
 - First NeoForge version, with the same presets, config file, `/daylength` command and settings screen as the Fabric versions.

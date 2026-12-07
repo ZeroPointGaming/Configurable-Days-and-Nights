@@ -11,6 +11,9 @@ logoFile = "configurabledaysnights.png"
 authors = "Zero Development Solutions / Justin Hedrick"
 description = "Set how long day and night last, separately, with presets."
 
+[[mixins]]
+config = "configurabledaysnights.mixins.json"
+
 [[dependencies.configurabledaysnights]]
 modId = "neoforge"
 type = "required"
