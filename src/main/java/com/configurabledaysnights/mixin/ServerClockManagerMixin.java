@@ -6,6 +6,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.clock.ServerClockManager;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -26,8 +27,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerClockManager.class)
 public abstract class ServerClockManagerMixin {
 	@Unique private static final long configurabledaysnights$DAY_LENGTH_TICKS = 24000L;
-	@Unique private static final long configurabledaysnights$NIGHT_START = 12000L;
 	@Unique private static final int configurabledaysnights$RELOAD_INTERVAL = 100;
+	@Unique private static final int configurabledaysnights$SYNC_INTERVAL = 20;
 
 	@Shadow private MinecraftServer server;
 
@@ -35,9 +36,12 @@ public abstract class ServerClockManagerMixin {
 
 	@Shadow public abstract void setRate(Holder<WorldClock> clock, float rate);
 
+	@Shadow public abstract void setTotalTicks(Holder<WorldClock> clock, long totalTicks);
+
 	@Unique private float configurabledaysnights$appliedRate = Float.NaN;
 	@Unique private int configurabledaysnights$appliedGeneration = -1;
 	@Unique private int configurabledaysnights$ticksUntilReloadCheck = configurabledaysnights$RELOAD_INTERVAL;
+	@Unique private int configurabledaysnights$ticksUntilSync;
 
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void configurabledaysnights$adjustRate(CallbackInfo ci) {
@@ -55,12 +59,24 @@ public abstract class ServerClockManagerMixin {
 			this.configurabledaysnights$appliedRate = Float.NaN;
 		}
 		Holder<WorldClock> overworld = this.server.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
-		long timeOfDay = Math.floorMod(this.getTotalTicks(overworld), configurabledaysnights$DAY_LENGTH_TICKS);
-		float wanted = timeOfDay < configurabledaysnights$NIGHT_START ? ConfigurableDaysNights.dayRate() : ConfigurableDaysNights.nightRate();
+		long totalTicks = this.getTotalTicks(overworld);
+		long timeOfDay = Math.floorMod(totalTicks, configurabledaysnights$DAY_LENGTH_TICKS);
+		float wanted = ConfigurableDaysNights.rateAt(timeOfDay);
 		if (wanted != this.configurabledaysnights$appliedRate) {
 			// setRate saves the value and sends it to every player, so only call it when the rate changes.
 			this.setRate(overworld, wanted);
 			this.configurabledaysnights$appliedRate = wanted;
+		}
+		// Real time: the rate above keeps pace with the real clock, and this fixes any drift, sleeping or /time set.
+		// setTotalTicks sends a packet to every player, so it only runs once a second and only when the clock is off.
+		if (ConfigurableDaysNights.isRealTime() && --this.configurabledaysnights$ticksUntilSync <= 0) {
+			this.configurabledaysnights$ticksUntilSync = configurabledaysnights$SYNC_INTERVAL;
+			if (this.server.getGlobalGameRules().get(GameRules.ADVANCE_TIME)) {
+				long synced = ConfigurableDaysNights.realTimeTicks(totalTicks);
+				if (synced != totalTicks) {
+					this.setTotalTicks(overworld, synced);
+				}
+			}
 		}
 	}
 }
