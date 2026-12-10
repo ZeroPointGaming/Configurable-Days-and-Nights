@@ -175,6 +175,15 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 ### 1.0.0 (Minecraft 26.2)
 - Initial release: separate day and night lengths, 8 presets, live config reload and the `/daylength` command for Minecraft 26.2.
 
+### 0.9.2 (NeoForge, Minecraft 1.21.1)
+- New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.
+
+### 0.9.1 (NeoForge, Minecraft 1.21.1)
+- Fixed: changing the settings did nothing when another mod also set the speed of the day, such as MITE: Modern ITE. Your setting now always wins.
+
+### 0.9.0 (NeoForge, Minecraft 1.21.1)
+- First NeoForge version, with the same presets, config file, `/daylength` command and settings screen as the Fabric versions.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
