@@ -9,6 +9,7 @@ import java.util.function.DoubleConsumer;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -42,6 +43,10 @@ public class DayNightSettingsScreen extends Screen {
 	private CycleButton<String> presetButton;
 	private MinutesSlider daySlider;
 	private MinutesSlider nightSlider;
+	private MultiLineTextWidget realTimeNote;
+	private EditBox latitudeBox;
+	private EditBox longitudeBox;
+	private Button doneButton;
 	/** True while a preset moves the sliders, so that move doesn't switch the preset to custom. */
 	private boolean applyingPreset;
 
@@ -68,13 +73,18 @@ public class DayNightSettingsScreen extends Screen {
 			this.nightMinutes = value;
 			this.switchToCustom();
 		}));
+		LinearLayout location = content.addChild(LinearLayout.horizontal().spacing(10));
+		this.latitudeBox = location.addChild(this.coordinateBox("Latitude", ConfigurableDaysNights.latitude()));
+		this.longitudeBox = location.addChild(this.coordinateBox("Longitude", ConfigurableDaysNights.longitude()));
+		this.realTimeNote = content.addChild(new MultiLineTextWidget(realTimeNote(), this.font).setMaxWidth(300).setCentered(true));
 		content.addChild(new MultiLineTextWidget(NOTE, this.font).setMaxWidth(300).setCentered(true));
 
 		LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-		footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
+		this.doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
 			this.save();
 			this.onClose();
 		}).build());
+		this.showRealTime();
 		footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
 
 		this.layout.visitWidgets(this::addRenderableWidget);
@@ -93,14 +103,71 @@ public class DayNightSettingsScreen extends Screen {
 
 	private void selectPreset(String name) {
 		this.preset = name;
+		this.showRealTime();
 		double[] values = ConfigurableDaysNights.PRESETS.get(name);
 		if (values == null) {
-			return; // custom keeps whatever the sliders show
+			return; // custom keeps whatever the sliders show, real_time ignores them
 		}
 		this.applyingPreset = true;
 		this.daySlider.setMinutes(values[0]);
 		this.nightSlider.setMinutes(values[1]);
 		this.applyingPreset = false;
+	}
+
+	/** Real time sets both lengths from the sun, so the sliders lock and the location boxes show instead. */
+	private void showRealTime() {
+		boolean realTime = ConfigurableDaysNights.REAL_TIME.equals(this.preset);
+		this.daySlider.setFollowsClock(realTime);
+		this.nightSlider.setFollowsClock(realTime);
+		this.realTimeNote.visible = realTime;
+		this.latitudeBox.visible = realTime;
+		this.longitudeBox.visible = realTime;
+		this.checkLocation();
+	}
+
+	private EditBox coordinateBox(String name, double value) {
+		EditBox box = new EditBox(this.font, 100, 20, Component.literal(name));
+		box.setMaxLength(12);
+		box.setHint(Component.literal(name));
+		if (!Double.isNaN(value)) {
+			box.setValue(ConfigurableDaysNights.format(value));
+		}
+		box.setResponder(text -> this.checkLocation());
+		return box;
+	}
+
+	/** Done only works when both boxes are blank or both hold a real latitude and longitude. */
+	private void checkLocation() {
+		if (this.doneButton != null) {
+			this.doneButton.active = !ConfigurableDaysNights.REAL_TIME.equals(this.preset) || this.typedLocation() != null;
+		}
+	}
+
+	/** {latitude, longitude} from the boxes, NaN for both when blank (use the time zone), or null if they aren't valid. */
+	private double[] typedLocation() {
+		String lat = this.latitudeBox.getValue().trim().replace(',', '.');
+		String lon = this.longitudeBox.getValue().trim().replace(',', '.');
+		if (lat.isEmpty() && lon.isEmpty()) {
+			return new double[] {Double.NaN, Double.NaN};
+		}
+		try {
+			double latitude = Double.parseDouble(lat);
+			double longitude = Double.parseDouble(lon);
+			if (Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180) {
+				return new double[] {latitude, longitude};
+			}
+		} catch (NumberFormatException e) {
+			// Not a number yet: fall through.
+		}
+		return null;
+	}
+
+	private static Component realTimeNote() {
+		String guess = ConfigurableDaysNights.locationFromTimeZone()
+			? " Blank uses your time zone's city (" + ConfigurableDaysNights.coordinates() + ")."
+			: " Blank uses your time zone's city.";
+		return Component.literal("Sunrise and sunset follow the real sun where you are." + guess
+			+ " For exact times, enter your latitude and longitude. South and west are negative.");
 	}
 
 	private void switchToCustom() {
@@ -114,9 +181,14 @@ public class DayNightSettingsScreen extends Screen {
 		String newPreset = this.preset;
 		double newDay = this.dayMinutes;
 		double newNight = this.nightMinutes;
+		double[] location = ConfigurableDaysNights.REAL_TIME.equals(newPreset) ? this.typedLocation() : null;
 		Runnable write = () -> {
 			try {
-				ConfigurableDaysNights.save(newPreset, newDay, newNight);
+				if (location != null) {
+					ConfigurableDaysNights.saveLocation(newPreset, location[0], location[1]);
+				} else {
+					ConfigurableDaysNights.save(newPreset, newDay, newNight);
+				}
 			} catch (IOException e) {
 				ConfigurableDaysNights.LOGGER.warn("Configurable Days and Nights: could not write {}: {}", ConfigurableDaysNights.configPath(), e.toString());
 			}
@@ -140,6 +212,7 @@ public class DayNightSettingsScreen extends Screen {
 			case "long_nights" -> "Long Nights (10 / 40)";
 			case "endless_day" -> "Endless Day";
 			case "endless_night" -> "Endless Night";
+			case "real_time" -> "Real Time";
 			case CUSTOM -> "Custom";
 			default -> preset;
 		});
@@ -162,6 +235,7 @@ public class DayNightSettingsScreen extends Screen {
 		private final double[] steps;
 		private final DoubleConsumer onChange;
 		private double lastMinutes;
+		private boolean followsClock;
 
 		MinutesSlider(String label, double minutes, DoubleConsumer onChange) {
 			super(0, 0, 210, 20, Component.empty(), 0);
@@ -207,6 +281,13 @@ public class DayNightSettingsScreen extends Screen {
 			return this.steps[this.index()];
 		}
 
+		/** Locks the slider while the real_time preset is on. */
+		void setFollowsClock(boolean followsClock) {
+			this.followsClock = followsClock;
+			this.active = !followsClock;
+			this.updateMessage();
+		}
+
 		/** Moves the slider without the player touching it (used by presets). */
 		void setMinutes(double minutes) {
 			this.setValue(positionOf(indexOf(minutes)));
@@ -226,7 +307,7 @@ public class DayNightSettingsScreen extends Screen {
 
 		@Override
 		protected void updateMessage() {
-			this.setMessage(Component.literal(this.label + ": " + describe(this.minutes())));
+			this.setMessage(Component.literal(this.label + ": " + (this.followsClock ? "Follows the sun" : describe(this.minutes()))));
 		}
 
 		@Override
