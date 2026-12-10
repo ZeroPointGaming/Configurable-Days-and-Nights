@@ -163,6 +163,9 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 - Updated for Minecraft 26.3.
 - New in-game settings screen for singleplayer (Pause menu → World Options → Day and Night Length...). Commands don't need to be on.
 
+### 1.0.3 (Minecraft 26.2)
+- New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.
+
 ### 1.0.1 (Minecraft 26.2)
 - The same in-game settings screen as 1.1.0, for Minecraft 26.2 (Pause menu → Options → World Options → Day and Night Length...). Commands don't need to be on.
 
