@@ -1,5 +1,7 @@
 # Changelog
 
+# Minecraft 26.3 (Fabric)
+
 ## 1.1.1 (2026-12-09)
 
 For Minecraft 26.3 with Fabric Loader 0.20.1 or newer. Existing config files keep working.
