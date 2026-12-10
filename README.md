@@ -154,6 +154,9 @@ The jar is written to `build\libs\`. Needs Java 25.
 
 See [CHANGELOG.md](CHANGELOG.md) for details.
 
+### 1.1.1 (Minecraft 26.3)
+- New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.
+
 ### 1.0.3 (Minecraft 26.2)
 - New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.
 
