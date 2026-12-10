@@ -1,5 +1,7 @@
 # Changelog
 
+# Minecraft 1.21.1 (NeoForge)
+
 ## 0.9.2 for NeoForge 1.21.1 (2026-12-09)
 
 For Minecraft 1.21.1 with NeoForge 21.1. Existing config files keep working.
