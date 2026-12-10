@@ -237,6 +237,90 @@ Started with `"preset": "custom", "dayMinutes": -5, "nightMinutes": 10`. While t
 
 One warning per bad edit (3 in total), defaults each time, and the deleted file was recreated. **Result: pass.**
 
+## Extra: `real_time` preset (1.1.1, 1.0.3, 0.9.2)
+
+Run on 2026-12-09 on Minecraft 26.3 (Fabric), the same way as above: a dedicated dev server with `.\gradlew runServer`, a fresh world each time, commands typed into the console, computer time zone America/New_York. The 26.2 and NeoForge 1.21.1 builds share the same `RealClock` and config code but were only compiled, not run.
+
+How to read the numbers: in 26.3, `time query daytime` no longer works (`Can't find element 'minecraft:daytime' of type 'minecraft:timeline'`), so I read the clock from the save instead. After `save-all flush`, I copied `world\data\minecraft\world_clocks.dat` and read the Overworld's `total_ticks`. The expected value is what `RealClock.at()` gives for the moment of the save.
+
+### Sun times
+
+Before wiring it into the mod, I ran `RealClock.sunTimes()` on its own for 2026-12-09, printing local times:
+
+```
+New York: rise 07:08:19.359  set 16:28:40.808  allDayUp=false
+Sydney: rise 05:37:24.333  set 19:57:19.866  allDayUp=false
+Tromso: rise -  set -  allDayUp=false
+McMurdo: rise -  set -  allDayUp=true
+```
+
+sunrise-sunset.org lists New York on that day as 7:08:17 am / 4:28:28 pm and Sydney as 5:37:11 am / 7:57:40 pm. Every time is within 20 seconds. Tromsø is in polar night and McMurdo Station has midnight sun in December, which matches. **Result: pass.**
+
+The same run caught a bug. Where the clock should be at McMurdo:
+
+```
+McMurdo: rise -  set -  allDayUp=true
+   local noon -> tick 18000 rate 0.0; local midnight -> tick 18000 rate 0.0
+```
+
+18000 is midnight, but the sun never sets there. With no sunrise or sunset within two days either side, the code fell back to "night". It now uses that day's "sun up all day" result instead:
+
+```
+McMurdo: rise -  set -  allDayUp=true
+   local noon -> tick 6000 rate 0.0; local midnight -> tick 6000 rate 0.0
+```
+
+**Result: fixed, pass.**
+
+### First server run: `/time set`, then a location (found a bug)
+
+Config: `{ "preset": "real_time", "latitude": "", "longitude": "" }`, so the location comes from the time zone.
+
+```
+[19:21:12] [main/INFO] (Configurable Days and Nights) Configurable Days and Nights: day 560 min, night 880 min (preset real_time, rates 0.017857144 / 0.011363637)
+[19:21:12] [main/INFO] (Configurable Days and Nights) Configurable Days and Nights: following the real clock, the sun at America/New_York's city, 40.71, -74.01: sunrise 07:08, sunset 16:28 today (computer's time zone, America/New_York)
+[19:21:16] [Server thread/INFO] (Minecraft) Done (1.915s)! For help, type "help"
+[19:22:46] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to 1000 tick(s)
+[19:22:49] [Server thread/INFO] (Minecraft) System chat: Following the real clock: the sun at America/New_York's city, 40.71, -74.01: sunrise 07:08, sunset 16:28 today (computer's time zone, America/New_York). For exact times, use /daylength location <latitude> <longitude>
+[19:22:49] [Server thread/INFO] (Minecraft) System chat: Saved the game
+```
+
+Saved clock: `total_ticks 0`. Expected: 14373 (evening in New York). **Result: fail.**
+
+The world was only a minute and a half old. The fastest way back to the real time was about 10,600 ticks backward, which would go below 0, so the clock was clamped to 0 (sunrise) and stayed there. Any new world started in the evening would hit this. The fix: go back only if that doesn't go below 0, otherwise go forward.
+
+In the same run, `daylength location -33.87 151.21` (Sydney) did work, because Sydney's time was ahead of the clock:
+
+```
+[19:22:52] [Server thread/INFO] (Configurable Days and Nights) Configurable Days and Nights: following the real clock, the sun at -33.87, 151.21: sunrise 13:37, sunset 03:58 today (computer's time zone, America/New_York)
+[19:22:55] [Server thread/INFO] (Minecraft) System chat: Saved the game
+```
+
+Saved clock: `total_ticks 4815`. Expected: 4816. The times are in the server's time zone: 13:37 and 03:58 EST are 05:37 and 19:58 in Sydney. **Result: pass.**
+
+### Second server run, after the fix: a new world in the evening, then `/time set`
+
+Same config, a new world, nothing typed for 90 seconds:
+
+```
+[19:23:40] [main/INFO] (Configurable Days and Nights) Configurable Days and Nights: following the real clock, the sun at America/New_York's city, 40.71, -74.01: sunrise 07:08, sunset 16:28 today (computer's time zone, America/New_York)
+[19:23:43] [Server thread/INFO] (Minecraft) Done (1.882s)! For help, type "help"
+[19:25:13] [Server thread/INFO] (Minecraft) System chat: Saved the game
+```
+
+Saved clock: `total_ticks 14405`. Expected: 14406. The new world caught up to the evening on its own. **Result: pass.**
+
+Then `time set 1000`:
+
+```
+[19:25:16] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to 1000 tick(s)
+[19:25:20] [Server thread/INFO] (Minecraft) System chat: Saved the game
+```
+
+Saved clock: `total_ticks 14406`. Expected: 14407. Within 4 seconds the clock was back to within 1 tick of the sun. **Result: pass.**
+
+Not tested for `real_time`: a connected player (sky, sleeping), the settings screen's Latitude and Longitude boxes, the polar hold on a live server, a `timeZone` set in the config, and the 26.2 and NeoForge builds in game.
+
 ## Not tested
 
 - With a player connected: sky movement on the client, sleeping, `/daylength` typed by a player, and the first-night advancement. A dev server with no client can't show these.

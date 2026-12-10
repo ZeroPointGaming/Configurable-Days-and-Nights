@@ -163,9 +163,15 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 ### 0.9.0 (NeoForge, Minecraft 1.21.1)
 - First NeoForge version, with the same presets, config file, `/daylength` command and settings screen as the Fabric versions.
 
+### 1.1.1 (Minecraft 26.3)
+- New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.
+
 ### 1.1.0 (Minecraft 26.3)
 - Updated for Minecraft 26.3.
 - New in-game settings screen for singleplayer (Pause menu → World Options → Day and Night Length...). Commands don't need to be on.
+
+### 1.0.3 (Minecraft 26.2)
+- New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.
 
 ### 1.0.2 (Minecraft 26.2)
 
