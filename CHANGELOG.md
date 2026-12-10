@@ -1,5 +1,7 @@
 # Changelog
 
+# Minecraft 26.3 (Fabric)
+
 ## 1.1.1 (2026-12-09)
 
 For Minecraft 26.3 with Fabric Loader 0.20.1 or newer. Existing config files keep working.
@@ -15,6 +17,8 @@ Updated for Minecraft 26.3 with Fabric Loader 0.20.1 or newer. Existing config f
 
 - New: an in-game settings screen for singleplayer, at Pause menu → World Options → Day and Night Length.... It has a preset button and Day and Night sliders (1 minute to 24 hours, or never ends). It works with commands turned off and saves to the same config file. Only the world's owner sees it, and it's client-only, so dedicated servers and unmodded clients are unaffected.
 - Reads the Overworld clock through the clock instance, because Minecraft 26.3 removed the old way of reading it.
+
+# Minecraft 26.2 (Fabric)
 
 ## 1.0.3 (2026-12-09)
 
@@ -50,6 +54,8 @@ First release, for Minecraft 26.2 with Fabric Loader 0.20.1 or newer.
 - A broken config file or bad values log one warning and fall back to the defaults.
 - `/daylength query | preset <name> | set <dayMinutes> <nightMinutes>` (operator permission, level 2).
 - Server-side only. Players can join with an unmodded client. No Fabric API needed.
+
+# Minecraft 1.21.1 (NeoForge)
 
 ## 0.9.2 for NeoForge 1.21.1 (2026-12-09)
 
