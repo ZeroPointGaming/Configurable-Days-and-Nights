@@ -166,6 +166,9 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 ### 1.0.3 (Minecraft 26.2)
 - New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.
 
+### 1.0.2 (Minecraft 26.2)
+- Fixed: another mod's button could cover **Day and Night Length...** on the World Options screen (Soft Foliage did this). The button now has its own row under the others, moves if another mod takes that spot, and comes back if another mod removes it.
+
 ### 1.0.1 (Minecraft 26.2)
 - The same in-game settings screen as 1.1.0, for Minecraft 26.2 (Pause menu → Options → World Options → Day and Night Length...). Commands don't need to be on.
 

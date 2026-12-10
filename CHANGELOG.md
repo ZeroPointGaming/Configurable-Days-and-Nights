@@ -25,6 +25,12 @@ For Minecraft 26.2 with Fabric Loader 0.20.1 or newer. Existing config files kee
 - With real time on, sleeping and `/time set` don't stick. The clock goes back to the real time within a second.
 - The settings screen has a Real Time preset with boxes for your latitude and longitude. The day and night sliders lock while it's picked, since the sun sets the lengths.
 
+## 1.0.2 (2026-12-06)
+
+For Minecraft 26.2 with Fabric Loader 0.20.1 or newer. Existing config files keep working.
+
+- Fixed: another mod's button could cover **Day and Night Length...** on the World Options screen (Soft Foliage did this). The button now has its own row under the others, moves if another mod takes that spot, and comes back if another mod removes it.
+
 ## 1.0.1 (2026-12-06)
 
 For Minecraft 26.2 with Fabric Loader 0.20.1 or newer. Existing config files keep working.
