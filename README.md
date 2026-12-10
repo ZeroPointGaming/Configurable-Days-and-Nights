@@ -163,26 +163,6 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 ### 0.9.0 (NeoForge, Minecraft 1.21.1)
 - First NeoForge version, with the same presets, config file, `/daylength` command and settings screen as the Fabric versions.
 
-### 1.1.1 (Minecraft 26.3)
-- New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.
-
-### 1.1.0 (Minecraft 26.3)
-- Updated for Minecraft 26.3.
-- New in-game settings screen for singleplayer (Pause menu → World Options → Day and Night Length...). Commands don't need to be on.
-
-### 1.0.3 (Minecraft 26.2)
-- New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.
-
-### 1.0.2 (Minecraft 26.2)
-
-- Fixed: another mod's button could cover **Day and Night Length...** on the World Options screen (Soft Foliage did this). The button now has its own row under the others, moves if another mod takes that spot, and comes back if another mod removes it.
-
-### 1.0.1 (Minecraft 26.2)
-- The same in-game settings screen as 1.1.0, for Minecraft 26.2 (Pause menu → Options → World Options → Day and Night Length...). Commands don't need to be on.
-
-### 1.0.0
-- Initial release: separate day and night lengths, 8 presets, live config reload and the `/daylength` command for Minecraft 26.2.
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
