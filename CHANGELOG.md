@@ -2,7 +2,7 @@
 
 # All versions
 
-## 1.2.0 (not released yet)
+## 1.2.0
 
 One version number for every Minecraft version from now on. Existing config files keep working.
 
