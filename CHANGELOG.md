@@ -5,9 +5,8 @@
 ## 1.2.0
 
 One version number for every Minecraft version from now on. Existing config files keep working.
-
-- New: Minecraft 26.4 and 26.4.1 on Fabric.
-- New: Minecraft 1.20.1 on Forge. The same jar works on NeoForge 1.20.1. The settings screen is at Pause menu → Options → Day and Night Length..., or the Config button in the Mods list.
+- New: Added support for Minecraft 26.4 and 26.4.1 on Fabric.
+- New: Added support for Minecraft 1.20.1 on Forge. The same jar works on NeoForge 1.20.1. The settings screen is at Pause menu → Options → Day and Night Length..., or the Config button in the Mods list.
 - On 1.20.1 the sun and moon move smoothly for every player, even if only the server has the mod.
 - Minecraft 26.2, 26.3 and 1.21.1 work the same as before.
 
