@@ -5,24 +5,36 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
-import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.9 {
+import net.minecraft.client.input.KeyEvent;
+//?} else {
+/*import com.mojang.blaze3d.platform.InputConstants;
+*///?}
+//? if <1.20.5 {
+/*import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.layouts.LayoutSettings;
+*///?}
 
 /**
- * Pause menu > World Options > Day and Night Length.
+ * Opens from the pause menu, under World Options (Minecraft 26) or Options (older versions).
+ * On Forge and NeoForge also from Mods > Configurable Days and Nights > Config.
  *
- * Only shown to the owner of a singleplayer world, who owns the config file anyway,
- * so it works with commands turned off. It writes the same config file as /daylength.
+ * It edits the config file on the player's own computer, so it works with commands turned off.
+ * It writes the same config file as /daylength.
  */
 public class DayNightSettingsScreen extends Screen {
 	private static final Component TITLE = Component.literal("Day and Night Length");
@@ -36,7 +48,12 @@ public class DayNightSettingsScreen extends Screen {
 	};
 
 	private final Screen parent;
+	//? if >=1.20.5 {
 	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+	//?} else {
+	/*// A shorter header than the default 36, or the note runs into the buttons in a small window.
+	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 24, 33);
+	*///?}
 	private String preset = ConfigurableDaysNights.preset();
 	private double dayMinutes = ConfigurableDaysNights.dayMinutes();
 	private double nightMinutes = ConfigurableDaysNights.nightMinutes();
@@ -57,11 +74,22 @@ public class DayNightSettingsScreen extends Screen {
 
 	@Override
 	protected void init() {
-		this.layout.addTitleHeader(TITLE, this.font);
-		LinearLayout content = this.layout.addToContents(LinearLayout.vertical().spacing(8));
+		this.layout.addToHeader(new StringWidget(TITLE, this.font));
+		GridLayout grid = new GridLayout().rowSpacing(8);
+		//? if >=1.20.5 {
+		this.layout.addToContents(grid);
+		//?} else {
+		/*this.layout.addToContents(grid, LayoutSettings.defaults().align(0.5F, 0.5F));
+		*///?}
+		GridLayout.RowHelper content = grid.createRowHelper(1);
 		content.defaultCellSetting().alignHorizontallyCenter();
 
-		this.presetButton = content.addChild(CycleButton.<String>builder(DayNightSettingsScreen::presetName, this.preset)
+		//? if >=1.21.11 {
+		CycleButton.Builder<String> presets = CycleButton.builder(DayNightSettingsScreen::presetName, this.preset);
+		//?} else {
+		/*CycleButton.Builder<String> presets = CycleButton.<String>builder(DayNightSettingsScreen::presetName).withInitialValue(this.preset);
+		*///?}
+		this.presetButton = content.addChild(presets
 			.withValues(List.copyOf(ConfigurableDaysNights.PRESETS.keySet()))
 			.create(0, 0, 210, 20, PRESET, (button, value) -> this.selectPreset(value)));
 		this.daySlider = content.addChild(new MinutesSlider("Day", this.dayMinutes, value -> {
@@ -72,13 +100,13 @@ public class DayNightSettingsScreen extends Screen {
 			this.nightMinutes = value;
 			this.switchToCustom();
 		}));
-		LinearLayout location = content.addChild(LinearLayout.horizontal().spacing(10));
+		GridLayout.RowHelper location = content.addChild(new GridLayout().columnSpacing(10)).createRowHelper(2);
 		this.latitudeBox = location.addChild(this.coordinateBox("Latitude", ConfigurableDaysNights.latitude()));
 		this.longitudeBox = location.addChild(this.coordinateBox("Longitude", ConfigurableDaysNights.longitude()));
 		this.realTimeNote = content.addChild(new MultiLineTextWidget(realTimeNote(), this.font).setMaxWidth(300).setCentered(true));
 		content.addChild(new MultiLineTextWidget(NOTE, this.font).setMaxWidth(300).setCentered(true));
 
-		LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+		GridLayout.RowHelper footer = this.layout.addToFooter(new GridLayout().columnSpacing(8)).createRowHelper(2);
 		this.doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
 			this.save();
 			this.onClose();
@@ -97,8 +125,24 @@ public class DayNightSettingsScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		this.minecraft.gui.setScreen(this.parent);
+		show(this.parent);
 	}
+
+	public static void show(Screen screen) {
+		//? if >=26.2 {
+		Minecraft.getInstance().gui.setScreen(screen);
+		//?} else {
+		/*Minecraft.getInstance().setScreen(screen);
+		*///?}
+	}
+
+	//? if <1.20.5 {
+	/*@Override
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		this.renderBackground(graphics);
+		super.render(graphics, mouseX, mouseY, partialTick);
+	}
+	*///?}
 
 	private void selectPreset(String name) {
 		this.preset = name;
@@ -118,14 +162,22 @@ public class DayNightSettingsScreen extends Screen {
 		boolean realTime = ConfigurableDaysNights.REAL_TIME.equals(this.preset);
 		this.daySlider.setFollowsClock(realTime);
 		this.nightSlider.setFollowsClock(realTime);
-		this.realTimeNote.visible = realTime;
-		this.latitudeBox.visible = realTime;
-		this.longitudeBox.visible = realTime;
+		setVisible(this.realTimeNote, realTime);
+		setVisible(this.latitudeBox, realTime);
+		setVisible(this.longitudeBox, realTime);
 		this.checkLocation();
 	}
 
+	private static void setVisible(AbstractWidget widget, boolean visible) {
+		//? if >=26.4 {
+		/*widget.setVisible(visible);
+		*///?} else {
+		widget.visible = visible;
+		//?}
+	}
+
 	private EditBox coordinateBox(String name, double value) {
-		EditBox box = new EditBox(this.font, 100, 20, Component.literal(name));
+		EditBox box = new EditBox(this.font, 0, 0, 100, 20, Component.literal(name));
 		box.setMaxLength(12);
 		box.setHint(Component.literal(name));
 		if (!Double.isNaN(value)) {
@@ -201,7 +253,7 @@ public class DayNightSettingsScreen extends Screen {
 		}
 	}
 
-	/*
+	/**
 	 * Plain English text instead of a lang file: without Fabric API, Minecraft doesn't load a mod's
 	 * assets, so translation keys would show up raw. The mod stays free of Fabric API on purpose.
 	 */
@@ -292,19 +344,38 @@ public class DayNightSettingsScreen extends Screen {
 
 		/** Moves the slider without the player touching it (used by presets). */
 		void setMinutes(double minutes) {
-			this.setValue(positionOf(indexOf(minutes)));
+			this.moveTo(indexOf(minutes));
 		}
 
+		private void moveTo(int index) {
+			this.value = positionOf(Math.max(0, Math.min(index, this.steps.length - 1)));
+			this.applyValue();
+			this.updateMessage();
+		}
+
+		// One arrow press moves one stop, instead of one pixel. The slider only takes the key while it can be changed.
+		//? if >=1.21.9 {
 		@Override
 		public boolean keyPressed(KeyEvent event) {
-			// One arrow press moves one stop, instead of one pixel.
-			if (this.canChangeValue && (event.isLeft() || event.isRight())) {
-				int next = Math.clamp(this.index() + (event.isLeft() ? -1 : 1), 0, this.steps.length - 1);
-				this.setValue(positionOf(next));
-				return true;
+			int before = this.index();
+			boolean used = super.keyPressed(event);
+			if (used && (event.isLeft() || event.isRight())) {
+				this.moveTo(before + (event.isLeft() ? -1 : 1));
 			}
-			return super.keyPressed(event);
+			return used;
 		}
+		//?} else {
+		/*@Override
+		public boolean keyPressed(int key, int scanCode, int modifiers) {
+			int before = this.index();
+			boolean used = super.keyPressed(key, scanCode, modifiers);
+			boolean left = key == InputConstants.KEY_LEFT;
+			if (used && (left || key == InputConstants.KEY_RIGHT)) {
+				this.moveTo(before + (left ? -1 : 1));
+			}
+			return used;
+		}
+		*///?}
 
 		@Override
 		protected void updateMessage() {

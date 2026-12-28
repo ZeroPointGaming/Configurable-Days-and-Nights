@@ -1,5 +1,6 @@
 package com.configurabledaysnights;
 
+import com.configurabledaysnights.platform.Platform;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -20,8 +21,6 @@ import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,7 +30,7 @@ import org.slf4j.LoggerFactory;
  * A day cycle is 24000 clock ticks: day 0..12000, night 12000..24000.
  * At rate 1 each half lasts 10 real minutes, so a half lasting M minutes needs rate 10 / M.
  */
-public class ConfigurableDaysNights implements ModInitializer {
+public final class ConfigurableDaysNights {
 	public static final String MOD_ID = "configurabledaysnights";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Configurable Days and Nights");
 
@@ -98,17 +97,15 @@ public class ConfigurableDaysNights implements ModInitializer {
 	private static RealClock.Position position;
 	private static long positionTime;
 
-	/** Goes up every time a config is applied, so the mixin knows to call setRate again. */
+	/** Goes up every time a config is applied, so the Fabric clock mixin knows to call setRate again. */
 	private static int generation;
 	private static FileTime lastModified;
 
-	@Override
-	public void onInitialize() {
-		load();
+	private ConfigurableDaysNights() {
 	}
 
 	public static Path configPath() {
-		return FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + ".json");
+		return Platform.configDir().resolve(MOD_ID + ".json");
 	}
 
 	public static float dayRate() {
@@ -425,7 +422,7 @@ public class ConfigurableDaysNights implements ModInitializer {
 
 	/**
 	 * 0 minutes ("never ends") uses the slowest rate /time rate allows instead of 0:
-	 * the world save rejects a clock rate of 0. At 0.00001 half a day takes about two years.
+	 * the world save rejects a clock rate of 0, and NeoForge ignores it. At 0.00001 half a day takes about two years.
 	 */
 	public static float rateFor(double minutes) {
 		if (minutes <= 0) {

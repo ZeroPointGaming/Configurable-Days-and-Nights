@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "configurabledaysnights"
+version = "${version}"
+displayName = "Configurable Days and Nights"
+displayURL = "https://zerodevelopmentsolutions.com"
+logoFile = "configurabledaysnights.png"
+authors = "Zero Development Solutions / Justin Hedrick"
+description = "Set how long day and night last, separately, with presets."
+
+[[mixins]]
+config = "configurabledaysnights.mixins.json"
+
+[[dependencies.configurabledaysnights]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.configurabledaysnights]]
+modId = "minecraft"
+type = "required"
+versionRange = "${range}"
+ordering = "NONE"
+side = "BOTH"

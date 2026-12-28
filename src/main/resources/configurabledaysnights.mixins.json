@@ -1,14 +1,10 @@
 {
 	"required": true,
+	"minVersion": "0.8",
 	"package": "com.configurabledaysnights.mixin",
-	"compatibilityLevel": "JAVA_25",
-	"mixins": [
-		"CommandsMixin",
-		"ServerClockManagerMixin"
-	],
-	"client": [
-		"client.WorldOptionsScreenMixin"
-	],
+	"compatibilityLevel": "JAVA_${java}",
+	"mixins": [${mixins}],
+	"client": [${clientMixins}],
 	"injectors": {
 		"defaultRequire": 1
 	}

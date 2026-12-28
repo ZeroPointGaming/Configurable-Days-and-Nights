@@ -1,4 +1,4 @@
-package com.configurabledaysnights.mixin.client;
+package com.configurabledaysnights.mixin.fabric;
 
 import com.configurabledaysnights.client.DayNightSettingsScreen;
 import net.minecraft.ChatFormatting;

@@ -12,12 +12,12 @@
 	"icon": "assets/configurabledaysnights/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["com.configurabledaysnights.ConfigurableDaysNights"]
+		"main": ["com.configurabledaysnights.platform.fabric.FabricEntrypoint"]
 	},
 	"mixins": ["configurabledaysnights.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25"
+		"minecraft": "${minecraft}",
+		"java": ">=${java}"
 	}
 }

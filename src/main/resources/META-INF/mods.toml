@@ -1,0 +1,21 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "configurabledaysnights"
+version = "${version}"
+displayName = "Configurable Days and Nights"
+displayURL = "https://zerodevelopmentsolutions.com"
+logoFile = "configurabledaysnights.png"
+authors = "Zero Development Solutions / Justin Hedrick"
+description = "Set how long day and night last, separately, with presets."
+# Only the server needs the mod, so a player without it can still join.
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.configurabledaysnights]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${range}"
+ordering = "NONE"
+side = "BOTH"

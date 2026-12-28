@@ -2,7 +2,7 @@
 
 **Your days, your nights, your rules.** Configurable Days and Nights lets you choose how long daytime lasts and how long night lasts, **separately**, in minutes. Pick a preset, drag a slider in game, or set your own numbers, and change them without restarting.
 
-A Fabric mod for Minecraft 26.2 and 26.3 by [Zero Development Solutions](https://zerodevelopmentsolutions.com) / Justin Hedrick.
+A mod for Fabric (Minecraft 26.2 to 26.4), Forge and NeoForge (1.20.1) and NeoForge (1.21.1) by [Zero Development Solutions](https://zerodevelopmentsolutions.com) / Justin Hedrick.
 
 ![The Day and Night Length settings screen](screenshots/settings-screen.png)
 
@@ -15,13 +15,13 @@ A Fabric mod for Minecraft 26.2 and 26.3 by [Zero Development Solutions](https:/
 ## Features
 
 - **Separate day and night lengths.** Anything from a few seconds to tens of thousands of minutes, or a day or night that never ends.
-- **In-game settings screen.** In singleplayer, open **Pause menu → World Options → Day and Night Length...** (on 26.2: **Pause menu → Options → World Options**) to pick a preset or drag two sliders. Commands don't need to be on.
+- **In-game settings screen.** In singleplayer, open **Pause menu → World Options → Day and Night Length...** (on 26.2: **Pause menu → Options → World Options**, on 1.20.1 and 1.21.1: **Pause menu → Options**) to pick a preset or drag two sliders. Commands don't need to be on.
 - **Presets.** Nine ready-made setups, from vanilla timing to endless night, plus one that follows the real clock.
 - **`/daylength` command.** Change or check the setting in game or from the server console.
 - **Live reload.** Edit the config file while the game or server is running. The new lengths apply within 5 seconds, with no restart.
 - **Smooth sky.** The sun and moon glide across the sky with no jumps or stutter.
 - **Server-side.** On multiplayer servers, only the server needs the mod. Players can join with an unmodded client.
-- **Works with vanilla commands.** `/time set`, sleeping through the night and the `advance_time` game rule all behave as normal.
+- **Works with vanilla commands.** `/time set`, sleeping through the night and the `advance_time` game rule (`doDaylightCycle` on older versions) all behave as normal.
 - **No Fabric API needed.**
 
 ## Presets
@@ -42,8 +42,9 @@ A Fabric mod for Minecraft 26.2 and 26.3 by [Zero Development Solutions](https:/
 
 ### 1. The settings screen (singleplayer)
 
-- **Minecraft 26.3:** press **Esc**, click **World Options**, then **Day and Night Length...** under "Day and Night".
-- **Minecraft 26.2:** press **Esc**, click **Options**, then **World Options**, then **Day and Night Length...** (next to Restrictions).
+- **Minecraft 26.3 and 26.4:** press **Esc**, click **World Options**, then **Day and Night Length...** under "Day and Night".
+- **Minecraft 26.2:** press **Esc**, click **Options**, then **World Options**, then **Day and Night Length...** under the other buttons.
+- **Minecraft 1.20.1 and 1.21.1:** press **Esc**, click **Options**, then **Day and Night Length...**. You can also open it from the title screen: **Mods**, **Configurable Days and Nights**, **Config**.
 
 ![The Day and Night section in World Options](screenshots/world-options.png)
 
@@ -117,25 +118,31 @@ Turn it on with `/daylength preset real_time` or the Real Time preset on the set
 A few things work differently while it's on:
 
 - Sleeping and `/time set` only last a moment. The clock goes back to the real time within a second, so you can't skip the night.
-- Turning off the `advance_time` game rule still stops the clock. When you turn it back on, the clock jumps to the real time.
+- Turning off the `advance_time` game rule (`doDaylightCycle` on 1.20.1 and 1.21.1) still stops the clock. When you turn it back on, the clock jumps to the real time.
 
 ## Requirements
 
-- Minecraft **26.3** (Configurable Days and Nights 1.1.0) or **26.2** (Configurable Days and Nights 1.0.1)
-- Fabric Loader **0.20.1** or newer
-- Java 25 (included with the Minecraft launcher)
+| Minecraft | Fabric | Forge | NeoForge |
+|---|---|---|---|
+| 1.20.1 | | yes (47) | use the Forge jar |
+| 1.21.1 | | | yes (21.1) |
+| 26.2 | yes | | |
+| 26.3 | yes | | |
+| 26.4 - 26.4.1 | yes | | |
+
+The Fabric jars need Fabric Loader **0.20.1** or newer. The Minecraft launcher already comes with the right Java.
 
 ## Installation
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
-2. Drop the matching jar (`configurable-days-and-nights-1.1.1.jar` for 26.3, `configurable-days-and-nights-1.0.3.jar` for 26.2) into your `mods` folder.
+1. Install [Fabric Loader](https://fabricmc.net/use/), [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) for your Minecraft version.
+2. Drop the matching jar into your `mods` folder. The loader and Minecraft version are in its name, for example `configurable-days-and-nights-fabric-1.2.0+26.4.1.jar`.
 3. Launch the game. The config file is created on the first start.
 
 For servers, put the jar in the server's `mods` folder. Players don't need to install anything.
 
 ## Known Issues
 
-- **Removing the mod leaves the last speed in place.** The mod uses the game's own clock speed, which is saved with the world. If you uninstall it, run `/time rate 1` once in that world to return to normal speed.
+- **Removing the mod leaves the last speed in place.** The mod uses the game's own clock speed, which is saved with the world. If you uninstall it, run `/time rate 1` once in that world to return to normal speed (`/neoforge day speed set default` on NeoForge 1.21.1). Minecraft 1.20.1 has no clock speed, so there's nothing to reset there.
 
 ## Good to Know
 
@@ -146,15 +153,23 @@ For servers, put the jar in the server's `mods` folder. Players don't need to in
 
 ## Building From Source
 
+All versions build from the same source with [Stonecutter](https://stonecutter.kikugie.dev). The few lines that differ between versions are marked with `//? if` comments, and `versions.json` lists every version.
+
 ```
-.\gradlew build
+./gradlew collect                   everything, jars end up in build/jars
+./gradlew :26.4.1-fabric:collect    one version
+scripts/build-all.sh "" true        everything, and starts a test server for each one
 ```
 
-The jar is written to `build\libs\`. Needs Java 25.
+Add `-PneoForge=47.1.106` to run the 1.20.1 version on NeoForge instead of Forge.
 
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for details.
+
+### 1.2.0 (all versions)
+- Now for Minecraft 26.4 on Fabric, and Minecraft 1.20.1 on Forge and NeoForge.
+- Every Minecraft version now gets the same mod version.
 
 ### 1.1.1 (Minecraft 26.3)
 - New `real_time` preset: day and night follow the real sun where you live, worked out from your time zone or your own latitude and longitude.

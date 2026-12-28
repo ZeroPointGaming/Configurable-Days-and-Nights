@@ -1,4 +1,4 @@
-package com.configurabledaysnights.mixin;
+package com.configurabledaysnights.mixin.fabric;
 
 import com.configurabledaysnights.ConfigurableDaysNights;
 import net.minecraft.core.Holder;
@@ -33,7 +33,11 @@ public abstract class ServerClockManagerMixin {
 	@Shadow private MinecraftServer server;
 
 	// 26.3 removed getTotalTicks(); the clock's ticks are now read from its instance.
+	//? if >=26.3 {
 	@Shadow public abstract ServerClockManager.ServerClockInstance getInstance(Holder<WorldClock> definition);
+	//?} else {
+	/*@Shadow public abstract long getTotalTicks(Holder<WorldClock> definition);
+	*///?}
 
 	@Shadow public abstract void setRate(Holder<WorldClock> clock, float rate);
 
@@ -60,7 +64,11 @@ public abstract class ServerClockManagerMixin {
 			this.configurabledaysnights$appliedRate = Float.NaN;
 		}
 		Holder<WorldClock> overworld = this.server.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
+		//? if >=26.3 {
 		long totalTicks = this.getInstance(overworld).totalTicks();
+		//?} else {
+		/*long totalTicks = this.getTotalTicks(overworld);
+		*///?}
 		long timeOfDay = Math.floorMod(totalTicks, configurabledaysnights$DAY_LENGTH_TICKS);
 		float wanted = ConfigurableDaysNights.rateAt(timeOfDay);
 		if (wanted != this.configurabledaysnights$appliedRate) {
